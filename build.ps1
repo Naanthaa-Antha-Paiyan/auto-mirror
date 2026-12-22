@@ -89,7 +89,12 @@ foreach ($f in $runtimeFiles) {
 
 $assetsDst = Join-Path $stageDir 'assets'
 New-Item -ItemType Directory -Path $assetsDst -Force | Out-Null
-Copy-Item -Path (Join-Path $root 'assets\automirror.ico') -Destination (Join-Path $assetsDst 'automirror.ico') -Force
+foreach ($asset in @('automirror.ico', 'automirror.png', 'automirror.svg', 'scrcpy.png')) {
+  $srcAsset = Join-Path $root "assets\$asset"
+  if (Test-Path $srcAsset) {
+    Copy-Item -Path $srcAsset -Destination (Join-Path $assetsDst $asset) -Force
+  }
+}
 
 # Sanity guard: ensure no personal config or logs slipped into staging
 $forbidden = Get-ChildItem $stageDir -Recurse -Include 'config.json', '*.log', '*.log.old'

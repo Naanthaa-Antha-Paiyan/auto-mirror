@@ -1,3 +1,7 @@
+<p align="left">
+  <img src="assets/automirror.png" width="72" height="72" alt="Auto Mirror icon" />
+</p>
+
 # Auto Mirror
 
 Plug in your Android phone and its screen opens on your Windows PC automatically, using [scrcpy](https://github.com/Genymobile/scrcpy). No clicks, no terminal windows.

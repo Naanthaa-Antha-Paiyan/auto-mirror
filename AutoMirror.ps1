@@ -25,10 +25,16 @@ $script:customIcon = $null
 $notify = New-Object System.Windows.Forms.NotifyIcon
 if (Test-Path $script:IconPath) {
   try {
-    $script:customIcon = New-Object System.Drawing.Icon($script:IconPath)
+    $sz = [System.Windows.Forms.SystemInformation]::SmallIconSize
+    $script:customIcon = New-Object System.Drawing.Icon($script:IconPath, $sz)
     $notify.Icon = $script:customIcon
   } catch {
-    $notify.Icon = [System.Drawing.SystemIcons]::Application
+    try {
+      $script:customIcon = New-Object System.Drawing.Icon($script:IconPath)
+      $notify.Icon = $script:customIcon
+    } catch {
+      $notify.Icon = [System.Drawing.SystemIcons]::Application
+    }
   }
 } else {
   $notify.Icon = [System.Drawing.SystemIcons]::Application
@@ -86,8 +92,17 @@ function Start-Mirror($d, $id) {
   $a = Build-ScrcpyArgs $d $id
   $q = ($a | ForEach-Object { if ($_ -match '\s') { '"' + $_ + '"' } else { $_ } }) -join ' '
   # conhost --headless: no console window, and detached so scrcpy exiting cannot kill the watcher.
-  $cmd = 'conhost.exe --headless "' + $script:scrcpy + '" ' + $q
-  Invoke-CimMethod -ClassName Win32_Process -MethodName Create -Arguments @{ CommandLine = $cmd } | Out-Null
+  # Pass SCRCPY_ICON_DIR so the mirrored phone window also uses Auto Mirror's icon.
+  $psi = New-Object System.Diagnostics.ProcessStartInfo
+  $psi.FileName = 'conhost.exe'
+  $psi.Arguments = '--headless "' + $script:scrcpy + '" ' + $q
+  $psi.UseShellExecute = $false
+  $psi.CreateNoWindow = $true
+  $assetsDir = Join-Path $script:Root 'assets'
+  if (Test-Path (Join-Path $assetsDir 'scrcpy.png')) {
+    $psi.EnvironmentVariables['SCRCPY_ICON_DIR'] = $assetsDir
+  }
+  [void][System.Diagnostics.Process]::Start($psi)
   Write-Log "Started scrcpy for $(Get-DeviceName $d) ($id)"
 }
 
