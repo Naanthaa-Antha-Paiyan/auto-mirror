@@ -1,0 +1,15 @@
+# Bundled binaries and build outputs
+tools/
+build/
+dist/
+*.zip
+*.exe
+
+# Local user configuration and logs
+config.json
+*.log
+*.log.old
+
+# Editor / OS noise
+.DS_Store
+Thumbs.db
